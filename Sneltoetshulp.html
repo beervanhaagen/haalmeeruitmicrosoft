@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outlook Sneltoetsen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--plum:#4B3248;--mint:#8EC7B8;--bg:light-dark(#EAF6F2,#24171F);--band:light-dark(#8EC7B8,#4B3248);--ink:light-dark(#4B3248,#F3ECF2);--bink:light-dark(#4B3248,#E9F7F2);--mute:light-dark(#6E5A6B,#C9B8C6);--line:light-dark(#CFE6DF,#4A3546);--card:light-dark(#ffffff,#33222F);--soft:light-dark(#F3FAF8,#2B1C28);--a:light-dark(#4B3248,#8EC7B8);--on:light-dark(#ffffff,#2B1C29);--fill:light-dark(#8EC7B8,#8EC7B8);--ok:light-dark(#2E7D62,#8EC7B8);--bad:light-dark(#B23A48,#FF9AA6);--cap:light-dark(#ffffff,#47323F);--capsh:light-dark(#4B3248,#140C12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Open Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
+.wrap{max-width:860px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+kbd{display:inline-flex;align-items:center;justify-content:center;min-width:2.1em;padding:.32em .62em;border-radius:.42em;background:var(--cap);color:var(--ink);border:2px solid var(--capsh);box-shadow:0 .18em 0 var(--capsh);font:800 1em/1.1 "Open Sans",system-ui,sans-serif;white-space:nowrap}
+.caps{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.35em}.caps i{font-style:normal;color:var(--mute);font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--band);color:var(--bink);padding-bottom:0}
+.hd{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-start;justify-content:space-between}
+.hd h1{font-size:clamp(34px,6vw,52px);line-height:1.02;margin:0;font-weight:800;text-wrap:balance}
+.hd p{margin:8px 0 0;font-size:17px;max-width:32em}
+.seg{display:inline-flex;border-radius:999px;padding:4px;background:color-mix(in srgb,var(--bink) 12%,transparent)}
+.seg button{border:0;background:none;border-radius:999px;min-height:40px;padding:0 18px;font-weight:700;color:var(--bink)}
+.seg button[aria-pressed=true]{background:var(--bink);color:var(--band)}
+.hud{margin-top:20px;display:flex;align-items:center;gap:14px;max-width:520px}
+.bar{flex:1;height:14px;border-radius:7px;background:color-mix(in srgb,var(--bink) 16%,transparent);overflow:hidden}
+.bar span{display:block;height:100%;width:0;background:var(--bink);border-radius:7px;transition:width .6s cubic-bezier(.3,1.4,.5,1)}
+.hud strong{font-size:15px;font-weight:800;white-space:nowrap}
+.tabs{display:flex;gap:2px;margin-top:20px;overflow-x:auto}
+.tabs button{flex:none;border:0;background:none;min-height:48px;padding:0 18px;font-weight:700;color:var(--bink);opacity:.8;border-radius:12px 12px 0 0}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
+.warn{font-size:13px;margin:8px 0 0}
+@media(max-width:640px){.hd p{font-size:16px}.tabs button{padding:0 13px}}
+</style>
+<header class="band top">
+  <div class="wrap">
+    <div class="hd">
+      <div>
+        <h1>Muis? Welke muis?</h1>
+        <p>Leer de 15 Outlook-sneltoetsen die je elke dag gebruikt, tot je ze blind kent.</p>
+      </div>
+      <div class="seg" role="group" aria-label="Platform">
+        <button data-p="win">Windows</button>
+        <button data-p="mac">Mac</button>
+      </div>
+    </div>
+    <div class="hud">
+      <div class="bar" role="progressbar" aria-label="Voortgang" aria-valuemin="0" aria-valuemax="100" id="pbar"><span id="pfill"></span></div>
+      <strong id="ptxt">0%</strong>
+    </div>
+    <p class="warn" id="warn" hidden>Let op: in deze weergave wordt je voortgang niet bewaard. Open de app in een gewone browser om hem te bewaren.</p>
+    <div class="tabs" role="tablist">
+      <button role="tab" data-m="leren">Leren</button>
+      <button role="tab" data-m="quiz">Quiz</button>
+      <button role="tab" data-m="typen">Typen</button>
+      <button role="tab" data-m="lijst">Overzicht</button>
+    </div>
+  </div>
+</header>
+
+<style>
+.card{background:var(--card);border-radius:22px;padding:clamp(22px,4.5vw,44px);box-shadow:0 2px 0 var(--line),0 22px 44px -30px rgba(75,50,72,.55);position:relative}
+.prog{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin-bottom:22px}
+.prog span{height:7px;border-radius:4px;background:var(--line)}
+.prog .ok{background:var(--ok)}.prog .no{background:var(--bad)}.prog .now{background:var(--a)}
+.meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 12px;font-size:14px;color:var(--mute);margin-bottom:12px;align-items:center}
+.tag{font-weight:800;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:2px 12px}
+.pips{display:inline-flex;gap:4px;align-items:center}.pips span{width:10px;height:10px;border-radius:50%;background:var(--line)}.pips .f{background:var(--a)}
+.ask{margin:0;color:var(--mute);font-size:17px}
+.act{font-size:clamp(28px,4.8vw,40px);line-height:1.1;margin:6px 0 24px;font-weight:800;text-wrap:balance}
+.big{font-size:clamp(26px,6vw,44px);margin:14px 0 22px;min-height:1.9em}
+.tip{background:var(--soft);border-left:5px solid var(--mint);border-radius:0 14px 14px 0;padding:14px 18px;margin:0 0 24px;font-size:17px}
+.tip b{display:block;font-size:13px;color:var(--mute);margin-bottom:2px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.opts button{display:flex;align-items:center;gap:12px;text-align:left;min-height:64px;padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:var(--soft);font-size:16px;font-weight:600;transition:border-color .15s,transform .15s}
+.opts button:hover:not(:disabled){border-color:var(--a);transform:translateY(-2px)}
+.opts button small{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--card);color:var(--mute);font-size:13px;font-weight:700}
+.opts .caps{font-size:15px}
+.opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--soft))}
+.opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--soft));animation:sh .3s}
+.opts button:disabled{cursor:default}
+.fb{min-height:28px;margin-top:20px;display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between}
+.fb p{margin:0;font-weight:700}.y{color:var(--ok)}.n{color:var(--bad)}
+.go{min-height:50px;padding:0 26px;border-radius:12px;border:0;background:var(--a);color:var(--on);font-weight:800;font-size:16px;box-shadow:0 4px 0 color-mix(in srgb,var(--a) 60%,#000);transition:transform .1s}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--a) 60%,#000)}
+.ghost{min-height:50px;padding:0 22px;border-radius:12px;border:2px solid var(--a);background:none;color:var(--ink);font-weight:700;font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.row.c{justify-content:center}
+.flip{width:100%;min-height:110px;border:2px dashed var(--line);border-radius:16px;background:var(--soft);font-weight:700;font-size:17px;color:var(--mute)}
+.flip:hover{border-color:var(--a);color:var(--ink)}
+.back{animation:turn .45s}
+@keyframes turn{0%{transform:perspective(700px) rotateX(70deg);opacity:0}100%{transform:none;opacity:1}}
+.pressed{display:flex;align-items:center;justify-content:center;border:2px dashed var(--line);border-radius:16px;padding:18px;background:var(--soft);outline:none}
+.pressed:focus{border-color:var(--a)}
+.pressed .wait{font-size:17px;color:var(--mute);font-weight:600}
+.pressed.okk{border-style:solid;border-color:var(--ok)}.pressed.bad{border-style:solid;border-color:var(--bad);animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.card.win{animation:pop .35s}
+@keyframes pop{50%{transform:scale(1.015)}}
+.res{text-align:center}
+.res .score{font-size:clamp(60px,13vw,100px);font-weight:800;line-height:1;margin:8px 0}
+.res ul{list-style:none;padding:0;margin:24px 0;text-align:left;display:grid;gap:10px}
+.res li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;padding:12px 14px;border-radius:12px;background:var(--soft)}
+.note{font-size:14px;color:var(--mute);margin:16px 0 0}
+@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}.opts button{min-height:56px}.row>button{flex:1}}
+</style>
+<main class="band" style="padding-top:28px">
+  <div class="wrap">
+    <section class="card" id="stage" aria-live="polite"></section>
+  </div>
+</main>
+
+<style>
+#list h3{font-size:20px;margin:26px 0 6px}
+#list h3:first-child{margin-top:0}
+.li{display:grid;grid-template-columns:minmax(0,1fr) auto 50px;gap:6px 16px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.li strong{display:block;font-weight:700}.li em{font-style:normal;font-size:14px;color:var(--mute)}
+.li .caps{font-size:14px;justify-content:end}
+.li .pips{justify-content:end}
+.reset{margin-top:28px;padding-top:18px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px;color:var(--mute)}
+.reset button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:none;font-weight:600}
+.reset .danger{border-color:var(--bad);color:var(--bad)}
+.empty{color:var(--mute);padding:10px 0}
+@media(max-width:600px){.li{grid-template-columns:minmax(0,1fr) 44px}.li .caps{grid-column:1/-1;grid-row:2;justify-content:start}}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,140%);background:var(--plum);color:#fff;font-weight:800;padding:12px 22px;border-radius:999px;box-shadow:0 12px 30px -10px rgba(0,0,0,.45);transition:transform .35s cubic-bezier(.3,1.5,.5,1),opacity .2s;opacity:0;z-index:9;max-width:calc(100vw - 32px);text-align:center}
+.toast.on{transform:translate(-50%,0);opacity:1}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:8}
+footer{color:var(--mute);font-size:14px}
+</style>
+<footer class="band" style="padding-top:0">
+  <div class="wrap">Sneltoetsen voor Outlook als desktop-app. In sommige versies of taalinstellingen kan een sneltoets afwijken. Je voortgang blijft alleen in deze browser bewaard.</div>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<script>
+{
+const D=[
+['n1','Mail schrijven','Ctrl+Shift+M','⌘+N','Nieuw e-mailbericht','M van Mail. Werkt vanuit elk scherm in Outlook, ook vanuit je agenda.','N van Nieuw.'],
+['n2','Mail schrijven','Ctrl+Enter','⌘+Enter','Bericht verzenden','Enter = de wereld in. Je hoeft niet meer naar de knop Verzenden.',''],
+['n3','Mail schrijven','Ctrl+S','⌘+S','Opslaan als concept','S van Save. Zo raak je nooit meer een half geschreven mail kwijt.',''],
+['n4','Mail schrijven','Ctrl+K','⌘+K','Link invoegen in je bericht','K van linK. Selecteer eerst de tekst die klikbaar moet worden.',''],
+['r1','Reageren','Ctrl+R','⌘+R','Beantwoorden','R van Reply, of gewoon van Reageren.',''],
+['r2','Reageren','Ctrl+Shift+R','⌘+⇧+R','Allen beantwoorden','Reageren met Shift erbij: Shift maakt het groter, dus iedereen krijgt je antwoord.',''],
+['r3','Reageren','Ctrl+F','⌘+J','Doorsturen','F van Forward.','J van "Jij ook": je stuurt hem door naar iemand anders.'],
+['i1','Inbox opruimen','Ctrl+Q','⌘+T','Markeren als gelezen','Q van Quick: snel even afvinken.','T van "Tot me genomen".'],
+['i2','Inbox opruimen','Ctrl+U','⌘+⇧+T','Markeren als ongelezen','U van Unread. Handig als geheugensteuntje voor later.','Gelezen met Shift erbij draait het om: weer ongelezen.'],
+['i3','Inbox opruimen','Delete','Backspace','Bericht verwijderen','Gewoon de Delete-toets, geen Ctrl nodig.','Gewoon de ⌫-toets, geen ⌘ nodig.'],
+['i4','Inbox opruimen','Ctrl+Shift+V','⌘+⇧+M','Verplaatsen naar een map','V van Verplaatsen.','M van Move.'],
+['i5','Inbox opruimen','Ctrl+Z','⌘+Z','Laatste actie ongedaan maken','Per ongeluk verwijderd? Z van "Zucht, terug!"',''],
+['g1','Navigeren','Ctrl+1','⌘+1','Naar je mail','Volg de volgorde van het menu: 1 is Mail.',''],
+['g2','Navigeren','Ctrl+2','⌘+2','Naar je agenda','2 is Agenda, direct na Mail.',''],
+['g3','Navigeren','Ctrl+E','⌘+⌥+F','Zoeken in je mailbox','E van "Even zoeken".','F van Find.']
+];
+const CATS=['Mail schrijven','Reageren','Inbox opruimen','Navigeren'];
+const MAX=3;
+const YES=['Lekker bezig!','Zo gaat dat!','Muis? Welke muis?','Die zit erin!','Bam, raak!','Vingers van goud!','Topper!'];
+const NO=['Bijna! Hij komt zo terug.','Geen zorgen, herhaling is de truc.','Volgende keer raak!'];
+const ORD={win:['Ctrl','Alt','Shift'],mac:['⌃','⌥','⇧','⌘']};
+const BL={win:['Ctrl+N','Ctrl+T','Ctrl+W','Ctrl+1','Ctrl+2','Ctrl+3'],mac:['⌘+N','⌘+T','⌘+W','⌘+Q','⌘+⇧+T','⌘+⇧+N','⌘+1','⌘+2','⌘+3']};
+const KEY='outlook-sneltoetsen-v2';
+
+/* ---------- opslag ---------- */
+const S={plat:/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent)?'mac':'win',mode:'leren',m:{},best:0,today:'',done:0,days:0,lastDay:''};
+let canSave=true;
+try{
+  const v2=localStorage.getItem(KEY);
+  if(v2)Object.assign(S,JSON.parse(v2));
+  else{const v1=JSON.parse(localStorage.getItem('outlook-sneltoetsen-v1')||'null');if(v1){S.plat=v1.plat||S.plat;S.best=v1.best||0;for(const k in v1.m||{})S.m[k]=Math.min(v1.m[k],MAX)}}
+  localStorage.setItem(KEY+'-test','1');localStorage.removeItem(KEY+'-test');
+}catch(e){canSave=false}
+if(!['leren','quiz','typen','lijst'].includes(S.mode))S.mode='leren';
+const save=()=>{if(!canSave)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){canSave=false;$('#warn').hidden=false}};
+
+/* ---------- helpers ---------- */
+let R,q,L,streak=0,last='',bumped='';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const keys=it=>S.plat==='mac'?it[3]:it[2];
+const tip=it=>S.plat==='mac'&&it[6]?it[6]:it[5];
+const norm=str=>{const p=str.split('+'),o=ORD[S.plat];return [...o.filter(m=>p.includes(m)),...p.filter(x=>!o.includes(x))].join('+')};
+const blocked=it=>BL[S.plat].map(norm).includes(norm(keys(it)));
+const lab=k=>S.plat==='mac'?({Enter:'↩ return',Backspace:'⌫ delete'}[k]||k):k;
+const caps=str=>`<span class="caps">${str.split('+').map(k=>`<kbd>${esc(lab(k))}</kbd>`).join('<i>+</i>')}</span>`;
+const short=it=>{const p=keys(it).split('+'),k=p[p.length-1];return (p.includes('Shift')||p.includes('⇧')?'⇧':'')+(p.includes('⌥')?'⌥':'')+({Enter:'↩',Backspace:'⌫',Delete:'Del'}[k]||k)};
+const lv=id=>Math.min(S.m[id]||0,MAX);
+const pips=id=>`<span class="pips" title="${lv(id)} van ${MAX}">${[0,1,2].map(i=>`<span class="${i<lv(id)?'f':''}"></span>`).join('')}</span>`;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const byId=id=>D.find(it=>it[0]===id);
+const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const todayS=()=>dstr(new Date());
+const yesterdayS=()=>{const d=new Date();d.setDate(d.getDate()-1);return dstr(d)};
+const pct=()=>Math.round(D.reduce((a,it)=>a+lv(it[0]),0)/(D.length*MAX)*100);
+
+/* ---------- feest ---------- */
+let tt;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1700)}
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const c=$('#fx'),x=c.getContext('2d'),W=c.width=innerWidth,H=c.height=innerHeight;
+  const cols=['#8EC7B8','#4B3248','#D6F2EA','#ffffff','#B98AB3'];
+  const P=Array.from({length:110},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*13-4,r:Math.random()*6+4,a:Math.random()*6,c:rnd(cols)}));
+  const t0=performance.now();
+  const step=t=>{const e=t-t0;x.clearRect(0,0,W,H);
+    for(const p of P){p.x+=p.vx;p.y+=p.vy;p.vy+=.45;p.vx*=.99;p.a+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.globalAlpha=Math.max(0,1-e/1800);x.fillRect(-p.r/2,-p.r/3,p.r,p.r*.66);x.restore()}
+    if(e<1800)requestAnimationFrame(step);else x.clearRect(0,0,W,H)};
+  requestAnimationFrame(step);
+}
+
+/* ---------- voortgang ---------- */
+function score(id,ok){
+  const before=lv(id);
+  S.m[id]=ok?Math.min(before+1,MAX):Math.max(before-1,0);
+  if(ok){
+    streak++;if(streak>S.best)S.best=streak;
+  }else streak=0;
+  bumped=ok&&lv(id)>before?id:'';
+  save();
+  if(ok&&pct()===100&&lv(id)===MAX&&before<MAX)queueMsg('Alle 15 zitten erin!',true);
+  else if(ok&&lv(id)===MAX&&before<MAX)queueMsg(`"${byId(id)[4]}" zit erin!`,true);
+  else if(ok&&[3,5,10].includes(streak))queueMsg(`${streak} op rij!`);
+  else queueMsg(ok?rnd(YES):rnd(NO));
+}
+let pending=null;
+function queueMsg(m,party){pending={m,party:party||(pending&&pending.party)}}
+function flush(){if(!pending)return;toast(pending.m);if(pending.party)confetti();pending=null}
+function hud(){
+  const p=pct();
+  $('#ptxt').textContent=p+'% in je geheugen';
+  $('#pfill').style.width=p+'%';$('#pbar').setAttribute('aria-valuenow',p);
+  $('#warn').hidden=canSave;
+}
+
+/* ---------- Leren ---------- */
+function newLeren(){
+  let ids=D.filter(it=>lv(it[0])<MAX).map(it=>it[0]);
+  const review=!ids.length;
+  if(review)ids=shuffle(D.map(it=>it[0])).slice(0,10);
+  else ids.sort((a,b)=>lv(a)-lv(b));
+  L={queue:ids,flipped:false,review,total:ids.length,ok:0};
+}
+function renderLeren(st){
+  if(!L.queue.length){
+    const p=pct();
+    st.innerHTML=`<div class="res"><p class="ask">Stapel klaar</p><div class="score">${p}%</div><p>${p===100?'Alle 15 zitten erin. Muis? Welke muis?':`Je ${L.ok} goede antwoorden staan op je toetsenbord. Kom morgen terug, dan blijft het nog beter hangen.`}</p><div class="row c"><button class="go" id="toQuiz">Test jezelf in de quiz</button><button class="ghost" id="again">Nog een stapel</button></div></div>`;
+    $('#toQuiz').onclick=()=>setMode('quiz');$('#again').onclick=()=>{newLeren();render()};
+    if(L.ok)confetti();
+    return;
+  }
+  const it=byId(L.queue[0]);
+  const head=`<div class="meta"><span class="tag">${esc(it[1])}</span><span>${pips(it[0])}&nbsp; Nog ${L.queue.length} ${L.queue.length===1?'kaart':'kaarten'}${L.review?' · herhaalronde':''}</span></div><p class="ask">Welke sneltoets hoort hierbij?</p><h2 class="act">${esc(it[4])}</h2>`;
+  if(!L.flipped){
+    st.innerHTML=head+`<button class="flip" id="flip">Weet je hem? Tik om de kaart om te draaien</button><p class="note">Toetsenbord: spatie om om te draaien, daarna 1 = nog niet, 2 = wist ik.</p>`;
+    $('#flip').onclick=flip;
+  }else{
+    st.innerHTML=head+`<div class="back"><div class="big">${caps(keys(it))}</div><p class="tip"><b>Ezelsbruggetje</b>${esc(tip(it))}</p><div class="row"><button class="ghost" id="no">Nog niet</button><button class="go" id="yes">Wist ik!</button></div></div>`;
+    $('#no').onclick=()=>rate(false);$('#yes').onclick=()=>rate(true);
+  }
+}
+function flip(){L.flipped=true;render()}
+function rate(ok){
+  const id=L.queue.shift();score(id,ok);
+  if(ok)L.ok++;else L.queue.splice(Math.min(2,L.queue.length),0,id);
+  L.flipped=false;render();
+}
+
+/* ---------- Quiz & Typen ---------- */
+function pool(){return D.filter(it=>S.mode!=='typen'||!blocked(it))}
+function newRound(){R={n:0,ok:0,res:[],miss:[]};nextQ()}
+function pick(items){
+  const c=items.filter(it=>it[0]!==last),list=c.length?c:items;
+  const w=list.map(it=>1/(1+lv(it[0])*1.5));let r=Math.random()*w.reduce((a,b)=>a+b,0);
+  for(let i=0;i<list.length;i++){r-=w[i];if(r<=0)return list[i]}return list[list.length-1];
+}
+function nextQ(only){
+  const items=only&&only.length?only:pool();
+  if(!items.length){q=null;render();return}
+  const it=pick(items);last=it[0];
+  const k=norm(keys(it)),seen=new Set([k]),opts=[];
+  for(const x of shuffle(D.filter(x=>x!==it))){const xk=norm(keys(x));if(seen.has(xk))continue;seen.add(xk);opts.push(x);if(opts.length===3)break}
+  q={it,dir:Math.random()<.5?'keys':'act',opts:shuffle([it,...opts]),done:false,tries:0,pressed:'',only};
+  render();
+}
+function answer(ok){q.done=true;score(q.it[0],ok);R.n++;R.res.push(ok);if(ok)R.ok++;else R.miss.push(q.it)}
+function prog(){let h='';for(let i=0;i<10;i++)h+=`<span class="${i<R.res.length?(R.res[i]?'ok':'no'):i===R.n?'now':''}"></span>`;return `<div class="prog" aria-hidden="true">${h}</div>`}
+function meta(){return `<div class="meta"><span class="tag">${esc(q.it[1])}</span><span>${pips(q.it[0])}&nbsp; Reeks ${streak}</span></div>`}
+function nextBtn(){const n=$('#next');if(n){n.onclick=()=>{if(R.n>=10){R.show=true;render()}else nextQ(q.only)};n.focus({preventScroll:true})}}
+function renderQuiz(st){
+  const top=q.dir==='keys'?`<p class="ask">Welke sneltoets hoort hierbij?</p><h2 class="act">${esc(q.it[4])}</h2>`
+    :`<p class="ask">Wat doet deze sneltoets?</p><div class="big">${caps(keys(q.it))}</div>`;
+  const ob=q.opts.map((o,i)=>`<button data-i="${i}" ${q.done?'disabled':''} class="${q.done?(o===q.it?'right':(o===q.pick?'wrong':'')):''}"><small>${i+1}</small>${q.dir==='keys'?caps(keys(o)):`<span>${esc(o[4])}</span>`}</button>`).join('');
+  let fb='';
+  if(q.done){const ok=q.pick===q.it;fb=`<p class="${ok?'y':'n'}">${ok?'Goed zo!':'Het is '+caps(keys(q.it))}</p><button class="go" id="next">${R.n>=10?'Bekijk uitslag':'Volgende'} →</button>`}
+  st.innerHTML=prog()+meta()+top+`<div class="opts">${ob}</div>`+(q.done?`<p class="tip" style="margin:20px 0 0"><b>Ezelsbruggetje</b>${esc(tip(q.it))}</p>`:'')+`<div class="fb">${fb}</div>`;
+  st.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>choose(+b.dataset.i));
+  nextBtn();
+  if(q.done&&q.pick===q.it)st.classList.add('win');
+}
+function choose(i){if(!q||q.done)return;q.pick=q.opts[i];answer(q.pick===q.it);render()}
+function renderType(st){
+  const touch=!matchMedia('(hover:hover) and (pointer:fine)').matches;
+  const cls=q.done?(q.ok?'okk':''):(q.pressed?'bad':'');
+  const box=q.done&&q.ok?caps(keys(q.it)):q.pressed?caps(q.pressed):`<span class="wait">Druk nu de toetsen in…</span>`;
+  const fb=q.done?`<p class="${q.ok?'y':'n'}">${q.ok?'Goed zo!':'Het juiste antwoord: '+caps(keys(q.it))}</p><button class="go" id="next">${R.n>=10?'Bekijk uitslag':'Volgende'} →</button>`
+    :`<p class="n">${q.pressed?'Niet goed, probeer het nog eens.':''}</p><button class="ghost" id="skip">Toon antwoord</button>`;
+  st.innerHTML=prog()+meta()+`<p class="ask">Druk de sneltoets in voor</p><h2 class="act">${esc(q.it[4])}</h2><div class="pressed big ${cls}" id="pr" tabindex="0" aria-label="Toetsvak: druk hier de sneltoets in">${box}</div>`+
+    (q.done?`<p class="tip" style="margin:0"><b>Ezelsbruggetje</b>${esc(tip(q.it))}</p>`:'')+`<div class="fb">${fb}</div>`+
+    `<p class="note">${touch?'Typen werkt met een fysiek toetsenbord. Op je telefoon kun je beter Leren of de Quiz gebruiken.':'Gebeurt er niets? Klik eerst in het toetsvak. Sneltoetsen die je browser zelf gebruikt (zoals '+(S.plat==='mac'?'⌘1 en ⌘2':'Ctrl+1 en Ctrl+2')+') zitten niet in deze modus.'}</p>`;
+  const pr=$('#pr');pr.onclick=()=>pr.focus();
+  const sk=$('#skip');if(sk)sk.onclick=()=>{q.ok=false;answer(false);render()};
+  if($('#next'))nextBtn();else pr.focus({preventScroll:true});
+  if(q.done&&q.ok)st.classList.add('win');
+}
+function renderRes(st){
+  const msg=R.ok===10?'Foutloos! Muis? Welke muis?':R.ok>=7?'Sterk! Nog een paar om in te slijpen.':R.ok>=4?'Goede start, herhaling doet de rest.':'Elke ronde blijft er meer hangen. Probeer ook eens Leren.';
+  st.innerHTML=`<div class="res"><p class="ask">Ronde klaar</p><div class="score">${R.ok}/10</div><p>${msg}</p>`+
+   (R.miss.length?`<ul>${R.miss.map(it=>`<li><span>${esc(it[4])}</span>${caps(keys(it))}</li>`).join('')}</ul>`:'')+
+   `<div class="row c">${R.miss.length?'<button class="go" id="again">Oefen deze missers</button>':''}<button class="${R.miss.length?'ghost':'go'}" id="new">Nieuwe ronde</button></div></div>`;
+  const miss=R.miss.slice();
+  const a=$('#again');if(a)a.onclick=()=>{R={n:0,ok:0,res:[],miss:[]};nextQ(miss)};
+  $('#new').onclick=newRound;
+  if(R.ok>=7&&!R.party){R.party=true;confetti()}
+}
+
+/* ---------- Overzicht ---------- */
+function renderList(st){
+  st.innerHTML=`<div id="list">${CATS.map(c=>`<h3>${c}</h3>`+D.filter(it=>it[1]===c).map(it=>
+    `<div class="li"><span><strong>${esc(it[4])}</strong><em>${esc(tip(it))}</em></span>${caps(keys(it))}${pips(it[0])}</div>`).join('')).join('')}
+    <div class="reset" id="reset"><span>Opnieuw beginnen?</span><button id="r1">Voortgang wissen</button></div></div>`;
+  $('#r1').onclick=()=>{$('#reset').innerHTML='<span>Weet je het zeker? Al je voortgang gaat verloren.</span><button class="danger" id="r2">Ja, wissen</button><button id="r3">Toch niet</button>';
+    $('#r2').onclick=()=>{S.m={};S.best=0;streak=0;save();toast('Frisse start!');render()};
+    $('#r3').onclick=()=>render()};
+}
+
+/* ---------- Algemeen ---------- */
+function render(){
+  const st=$('#stage');st.classList.remove('win');
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===S.mode));
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===S.plat));
+  hud();flush();
+  if(S.mode==='leren')return renderLeren(st);
+  if(S.mode==='lijst')return renderList(st);
+  if(R.n>=10&&R.show)return renderRes(st);
+  if(!q){st.innerHTML='<p class="empty">Geen sneltoetsen om te oefenen.</p>';return}
+  if(S.mode==='quiz')renderQuiz(st);else renderType(st);
+}
+function setMode(m){S.mode=m;save();start()}
+function start(){if(S.mode==='leren'){newLeren();render()}else if(S.mode==='lijst')render();else newRound()}
+
+const CODE={ArrowDown:'↓',ArrowUp:'↑',ArrowLeft:'←',ArrowRight:'→',Space:'Spatie',Enter:'Enter',NumpadEnter:'Enter',Backspace:'Backspace',Escape:'Esc',Semicolon:';',Equal:'=',Minus:'-',Period:'.',Comma:',',Home:'Home',End:'End',Delete:'Delete'};
+function fromEvent(e){
+  if(['Control','Shift','Alt','Meta','OS'].includes(e.key)||/^(Control|Shift|Alt|Meta|OS)/.test(e.code))return null;
+  if(e.code==='Tab'&&!e.ctrlKey&&!e.metaKey&&!e.altKey)return null;
+  const c=e.code,k=/^Key[A-Z]$/.test(c)?c[3]:/^Digit\d$/.test(c)?c[5]:/^F\d+$/.test(c)?c:(CODE[c]||c);
+  const m=S.plat==='mac'?[e.ctrlKey&&'⌃',e.altKey&&'⌥',e.shiftKey&&'⇧',e.metaKey&&'⌘']:[e.ctrlKey&&'Ctrl',e.altKey&&'Alt',e.shiftKey&&'Shift'];
+  return [...m.filter(Boolean),k].join('+');
+}
+document.addEventListener('keydown',e=>{
+  const plain=!e.ctrlKey&&!e.metaKey&&!e.altKey;
+  if(S.mode==='typen'&&q&&!q.done&&R.n<10){
+    const combo=fromEvent(e);if(!combo)return;
+    e.preventDefault();e.stopPropagation();
+    q.pressed=combo;q.tries++;
+    if(norm(combo)===norm(keys(q.it))){q.ok=true;answer(true)}
+    else if(q.tries>=3){q.ok=false;answer(false)}
+    render();return;
+  }
+  if(S.mode==='quiz'&&q&&!q.done&&R.n<10&&plain&&/^[1-4]$/.test(e.key)){e.preventDefault();choose(+e.key-1);return}
+  if(S.mode==='leren'&&L&&L.queue.length&&plain){
+    if(!L.flipped&&e.code==='Space'){e.preventDefault();flip()}
+    else if(L.flipped&&e.key==='1'){e.preventDefault();rate(false)}
+    else if(L.flipped&&e.key==='2'){e.preventDefault();rate(true)}
+  }
+},true);
+
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{S.plat=b.dataset.p;save();start()});
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+start();
+}
+</script>
+</body>
+</html>
